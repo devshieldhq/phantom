@@ -29,7 +29,8 @@ PHANTOM is a modern resurrection of Bulletin Board Systems (BBS): a community-fi
 3. Copy `.env.example` to `.env.local`.
 4. Set the Supabase project URL and publishable key:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (preferred)
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (optional fallback if the publishable key is not set)
 5. Run `npm run dev`.
 
 Apply the SQL migrations in `supabase/migrations` to a fresh Supabase project in order. Configure the Supabase Auth email provider and add your local/deployed callback URLs to the allowed redirect URLs.
