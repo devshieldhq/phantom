@@ -1,26 +1,29 @@
 # PHANTOM
+
 ### A little less feed. A lot more signal.
 
-**PHANTOM resurrects the spirit of Bulletin Board Systems for the modern web.** It is a community-first network built around intentional rooms, live conversations, and a shared knowledge archive—not an endless algorithmic feed.
+**PHANTOM resurrects the spirit of Bulletin Board Systems for the modern web.** It is a community first network built around intentional rooms, live conversations, and a shared knowledge archive, not an endless algorithmic feed.
 
-## Try PHANTOM
+## Visit PHANTOM
 
-- **Interactive demo:** https://phantom-gkn8.onrender.com/demo
-- **Main application:** https://phantom-gkn8.onrender.com
-- **Source code:** https://github.com/devshieldhq/phantom
+[**Open the live PHANTOM app**](https://phantom-gkn8.onrender.com)
+
+[**Try the interactive demo**](https://phantom-gkn8.onrender.com/demo)
+
+[View the source code](https://github.com/devshieldhq/phantom)
 
 The demo is open to everyone. No account or setup is needed. Explore sample rooms, send local demo messages, search the knowledge archive, and discover the network. Demo activity is temporary, runs entirely in the browser, and resets when you leave.
 
-The main application is the live Supabase-backed experience. Sign-in is required for joining rooms, posting persistent messages, publishing archive entries, and reporting content.
+The main application is the live Supabase backed experience. Sign in is required for joining rooms, posting persistent messages, publishing archive entries, and reporting content.
 
 ## Product experience
 
 - **Community rooms:** public spaces for introductions, building, discovery, and conversation.
-- **Live transmissions:** persistent room messages with Supabase Realtime updates.
+- **Live conversations:** persistent room messages with Supabase Realtime updates.
 - **Knowledge archive:** publish, browse, and search public entries worth preserving.
 - **Community safety:** report messages and archive entries for moderation review.
 - **Open entry:** try the interactive demo without creating an account.
-- **Responsive interface:** a terminal-inspired workspace designed for desktop and mobile.
+- **Responsive interface:** a modern community workspace designed for desktop and mobile.
 
 ## Built with
 
@@ -61,8 +64,8 @@ Apply the SQL migrations in `supabase/migrations` to a fresh Supabase project in
 ## Security
 
 - Authorization is enforced through Supabase Row Level Security, not UI checks alone.
-- Never expose service-role or secret keys in browser code.
-- `SUPABASE_SECRET_KEY` is server-only.
+- Never expose service role or secret keys in browser code.
+- `SUPABASE_SECRET_KEY` is server only.
 - The public publishable key is preferred; the anon key is supported as a fallback.
 - Public rooms and public archive entries are readable without signing in.
 - Joining rooms, posting messages, publishing archive entries, and submitting reports require authentication.
@@ -72,7 +75,7 @@ Apply the SQL migrations in `supabase/migrations` to a fresh Supabase project in
 
 The interactive demo is available without authentication. The main application includes the room directory, authentication foundation, room membership, persistent messages, realtime updates, public archive, and report intake.
 
-Further work includes moderator review and removal tools, server-enforced rate limits, offline archive and draft sync, AI-assisted summaries, multiplayer experiences, and full end-to-end QA.
+Further work includes moderator review and removal tools, server enforced rate limits, offline archive and draft sync, AI assisted summaries, multiplayer experiences, and full end to end QA.
 
 ## Competition build notes
 
