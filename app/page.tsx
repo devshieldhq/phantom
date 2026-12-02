@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Activity, Archive, ArrowUpRight, Hash, LogOut, MessageSquare, Radio, Search, Send, ShieldAlert, Terminal, Users, Wifi, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -13,7 +13,7 @@ type Tab = "rooms" | "archive" | "network";
 const stamp = (value: string) => new Date(value).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 export default function Home() {
-  const supabase = useMemo(() => createClient(), []);
+  const [supabase, setSupabase] = useState<ReturnType<typeof createClient> | null>(null);
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -33,10 +33,20 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
 
+  useEffect(() => {
+    try {
+      setSupabase(createClient());
+    } catch {
+      setNotice("Supabase is not configured. Add the public project URL and publishable or anon key to .env.local.");
+      setLoading(false);
+    }
+  }, []);
+
   const activeRoom = rooms.find((room) => room.id === active) ?? rooms[0] ?? null;
   const joinedCount = memberships.length;
 
   const loadMessages = useCallback(async (roomId: string) => {
+    if (!supabase) return;
     const { data, error } = await supabase.from("messages")
       .select("id, room_id, user_id, body, created_at")
       .eq("room_id", roomId).order("created_at", { ascending: true }).limit(100);
@@ -53,6 +63,7 @@ export default function Home() {
   }, [supabase]);
 
   const loadArchive = useCallback(async () => {
+    if (!supabase) return;
     const { data, error } = await supabase.from("archive_entries")
       .select("id, title, body, summary, author_id, created_at")
       .eq("is_public", true).order("created_at", { ascending: false }).limit(100);
@@ -61,6 +72,7 @@ export default function Home() {
   }, [supabase]);
 
   const loadCore = useCallback(async () => {
+    if (!supabase) return;
     setLoading(true);
     const [{ data: authData }, roomResult] = await Promise.all([
       supabase.auth.getUser(),
@@ -89,13 +101,14 @@ export default function Home() {
   }, [active, loadArchive, supabase]);
 
   useEffect(() => {
+    if (!supabase) return;
     void loadCore();
     const { data: listener } = supabase.auth.onAuthStateChange(() => { void loadCore(); });
     return () => listener.subscription.unsubscribe();
   }, [loadCore, supabase]);
 
   useEffect(() => {
-    if (!activeRoom) return;
+    if (!supabase || !activeRoom) return;
     void loadMessages(activeRoom.id);
     const channel = supabase.channel(`room-${activeRoom.id}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${activeRoom.id}` }, () => {
@@ -105,6 +118,7 @@ export default function Home() {
   }, [activeRoom?.id, loadMessages, supabase]);
 
   async function joinRoom() {
+    if (!supabase) { setNotice("Supabase is not configured. Add the public project URL and key first."); return; }
     if (!user || !activeRoom) { window.location.href = "/login"; return; }
     setBusy(true); setNotice("");
     const { error } = await supabase.from("room_members").insert({ room_id: activeRoom.id, user_id: user.id });
@@ -117,6 +131,7 @@ export default function Home() {
   }
 
   async function leaveRoom() {
+    if (!supabase) { setNotice("Supabase is not configured. Add the public project URL and key first."); return; }
     if (!user || !activeRoom) return;
     setBusy(true); setNotice("");
     const { error } = await supabase.from("room_members").delete().eq("room_id", activeRoom.id).eq("user_id", user.id);
@@ -130,6 +145,7 @@ export default function Home() {
 
   async function sendMessage(event: FormEvent) {
     event.preventDefault();
+    if (!supabase) { setNotice("Supabase is not configured. Add the public project URL and key first."); return; }
     if (!user) { window.location.href = "/login"; return; }
     if (!activeRoom || !memberships.includes(activeRoom.id) || !draft.trim()) return;
     setBusy(true); setNotice("");
@@ -142,6 +158,7 @@ export default function Home() {
 
   async function publishArchive(event: FormEvent) {
     event.preventDefault();
+    if (!supabase) { setNotice("Supabase is not configured. Add the public project URL and key first."); return; }
     if (!user) { window.location.href = "/login"; return; }
     if (archiveTitle.trim().length < 3 || !archiveBody.trim()) return;
     setBusy(true); setNotice("");
@@ -159,6 +176,7 @@ export default function Home() {
 
   async function submitReport(event: FormEvent) {
     event.preventDefault();
+    if (!supabase) { setNotice("Supabase is not configured. Add the public project URL and key first."); return; }
     if (!user || !reportTarget) return;
     setBusy(true); setNotice("");
     const payload = {
@@ -175,6 +193,7 @@ export default function Home() {
   }
 
   async function signOut() {
+    if (!supabase) return;
     setBusy(true);
     await supabase.auth.signOut();
     setUser(null); setProfile(null); setMemberships([]);
@@ -191,15 +210,20 @@ export default function Home() {
     <header className="border-b border-[#24352e] bg-[#090d0c]/90">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
         <a href="/" className="flex items-center gap-3"><div className="grid h-9 w-9 place-items-center border border-[#9cff6b]/60 text-[#9cff6b]"><Terminal size={19}/></div><div><div className="text-lg font-black tracking-[.22em] text-[#9cff6b]">PHANTOM<span className="animate-pulse">_</span></div><div className="text-[9px] tracking-[.25em] text-[#81958a]">THE INTERNET NEVER REALLY DIES</div></div></a>
-        <div className="hidden items-center gap-2 text-xs text-[#81958a] sm:flex"><span className="h-2 w-2 rounded-full bg-[#9cff6b] shadow-[0_0_10px_#9cff6b]"/> DATABASE CONNECTED <span className="px-2 text-[#24352e]">/</span> PUBLIC NETWORK</div>
+        <div className="hidden items-center gap-2 text-xs text-[#81958a] sm:flex"><span className="h-2 w-2 rounded-full bg-[#9cff6b] shadow-[0_0_10px_#9cff6b]"/> {supabase ? "DATABASE CONNECTED" : "DATABASE CONFIG REQUIRED"} <span className="px-2 text-[#24352e]">/</span> PUBLIC NETWORK</div>
         {user ? <div className="flex items-center gap-3"><span className="hidden text-xs text-[#9aaba1] sm:inline">{profile?.display_name || profile?.username || user.email}</span><button onClick={signOut} disabled={busy} className="flex items-center gap-2 border border-[#24352e] px-3 py-2 text-[10px] tracking-widest text-[#9aaba1] hover:border-[#9cff6b] hover:text-[#9cff6b]"><LogOut size={13}/> SIGN OUT</button></div> : <a href="/login" className="border border-[#9cff6b]/50 px-4 py-2 text-xs font-bold tracking-widest text-[#9cff6b] hover:bg-[#9cff6b] hover:text-[#090d0c]">CONNECT</a>}
       </div>
     </header>
 
-    <div className="mx-auto max-w-7xl px-5 py-10">
+    <div id="workspace" className="mx-auto max-w-7xl px-5 py-10">
       <section className="mb-10 grid gap-8 md:grid-cols-[1.4fr_.6fr] md:items-end">
-        <div><div className="mb-4 flex items-center gap-2 text-xs tracking-[.2em] text-[#9cff6b]"><span className="h-px w-8 bg-[#9cff6b]"/> SYSTEM // 001</div><h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight sm:text-6xl">Some things should<br/><span className="glow text-[#9cff6b]">never go offline.</span></h1><p className="mt-5 max-w-xl text-sm leading-7 text-[#9aaba1]">A living network for curious minds. Find your people, exchange ideas, and leave something worth finding.</p></div>
-        <div className="border border-[#24352e] bg-[#101715]/80 p-5"><div className="mb-3 flex items-center justify-between text-[10px] tracking-[.2em] text-[#81958a]"><span>NETWORK STATUS</span><Activity size={14} className="text-[#9cff6b]"/></div><div className="flex items-end gap-2"><span className="text-4xl font-bold text-[#9cff6b]">{loading ? "..." : "LIVE"}</span><span className="pb-1 text-xs text-[#81958a]">connected to Supabase</span></div><div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#24352e] pt-4 text-center"><div><div className="text-xl font-bold">{String(rooms.length).padStart(2,"0")}</div><div className="text-[9px] tracking-widest text-[#81958a]">ROOMS</div></div><div><div className="text-xl font-bold">{joinedCount.toString().padStart(2,"0")}</div><div className="text-[9px] tracking-widest text-[#81958a]">JOINED</div></div><div><div className="text-xl font-bold">{archive.length.toString().padStart(2,"0")}</div><div className="text-[9px] tracking-widest text-[#81958a]">ARCHIVE</div></div></div></div>
+        <div><div className="mb-4 flex items-center gap-2 text-xs tracking-[.2em] text-[#9cff6b]"><span className="h-px w-8 bg-[#9cff6b]"/> SYSTEM // 001</div><h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight sm:text-6xl">Some things should<br/><span className="glow text-[#9cff6b]">never go offline.</span></h1><p className="mt-5 max-w-xl text-sm leading-7 text-[#9aaba1]">A living network for curious minds. Find your people, exchange ideas, and leave something worth finding.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a href="/demo" className="inline-flex items-center gap-2 bg-[#9cff6b] px-5 py-3 text-[11px] font-black tracking-[.16em] text-[#090d0c] shadow-[0_0_28px_rgba(156,255,107,.16)] transition hover:bg-[#c1ffa8]">EXPLORE INTERACTIVE DEMO <ArrowUpRight size={14}/></a>
+            <a href="#workspace" className="inline-flex items-center gap-2 border border-[#344b3b] px-5 py-3 text-[11px] font-bold tracking-[.16em] text-[#b7c7bb] transition hover:border-[#9cff6b] hover:text-[#9cff6b]">ENTER THE NETWORK <span aria-hidden="true">→</span></a>
+          </div>
+          <p className="mt-3 text-[9px] tracking-[.16em] text-[#6f8375]">NO ACCOUNT NEEDED TO TRY THE DEMO</p></div>
+        <div className="border border-[#24352e] bg-[#101715]/80 p-5"><div className="mb-3 flex items-center justify-between text-[10px] tracking-[.2em] text-[#81958a]"><span>NETWORK STATUS</span><Activity size={14} className="text-[#9cff6b]"/></div><div className="flex items-end gap-2"><span className="text-4xl font-bold text-[#9cff6b]">{loading ? "..." : supabase ? "LIVE" : "OFFLINE"}</span><span className="pb-1 text-xs text-[#81958a]">{supabase ? "connected to Supabase" : "configuration required"}</span></div><div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#24352e] pt-4 text-center"><div><div className="text-xl font-bold">{String(rooms.length).padStart(2,"0")}</div><div className="text-[9px] tracking-widest text-[#81958a]">ROOMS</div></div><div><div className="text-xl font-bold">{joinedCount.toString().padStart(2,"0")}</div><div className="text-[9px] tracking-widest text-[#81958a]">JOINED</div></div><div><div className="text-xl font-bold">{archive.length.toString().padStart(2,"0")}</div><div className="text-[9px] tracking-widest text-[#81958a]">ARCHIVE</div></div></div></div>
       </section>
 
       {notice && <div role="status" className="mb-5 flex items-start justify-between gap-3 border border-[#344b3b] bg-[#101715] px-4 py-3 text-xs text-[#c5d4ca]"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss notice"><X size={14}/></button></div>}
