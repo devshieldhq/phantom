@@ -12,7 +12,7 @@
 
 [View the source code](https://github.com/devshieldhq/phantom)
 
-The demo is open to everyone. No account or setup is needed. Explore sample rooms, send local demo messages, search the knowledge archive, and discover the network. Demo activity is temporary, runs entirely in the browser, and resets when you leave.
+The demo is open to everyone. No account or setup is needed. Follow the guided tour to join a sample room, send a local message, and save a field note. Search the knowledge archive and explore the room directory. Demo activity is temporary, runs entirely in the browser, and is not stored in the main community database.
 
 The main application is the live Supabase backed experience. Sign in is required for joining rooms, posting persistent messages, publishing archive entries, and reporting content.
 
@@ -71,11 +71,15 @@ Apply the SQL migrations in `supabase/migrations` to a fresh Supabase project in
 - Joining rooms, posting messages, publishing archive entries, and submitting reports require authentication.
 - Keep private content out of public caches and offline storage.
 
+## Kiro and project specifications
+
+The root `.kiro` directory contains PHANTOM product steering, platform requirements, and the implementation task plan. See [the Kiro usage write-up](docs/kiro-usage.md) for an honest summary of the Kiro workflow and its limits. The [submission checklist](docs/submission-checklist.md) tracks remaining competition work.
+
 ## Current development status
 
 The interactive demo is available without authentication. The main application includes the room directory, authentication foundation, room membership, persistent messages, realtime updates, public archive, and report intake.
 
-Further work includes moderator review and removal tools, server enforced rate limits, offline archive and draft sync, AI assisted summaries, multiplayer experiences, and full end to end QA.
+Further work includes moderator review and removal tools, server enforced rate limits, offline archive and draft sync, AI assisted summaries, multiplayer experiences, and full end to end QA. The guest demo is a local preview; authentication, database permissions, realtime delivery, and moderation still require end to end verification.
 
 ## Competition build notes
 
