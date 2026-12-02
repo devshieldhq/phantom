@@ -9,7 +9,7 @@
 - **Main application:** https://phantom-gkn8.onrender.com
 - **Source code:** https://github.com/devshieldhq/phantom
 
-The demo is open to everyone. No account or setup is needed. Explore sample rooms, send local demo messages, search the knowledge archive, and discover the network. Demo activity is temporary and resets when you leave.
+The demo is open to everyone. No account or setup is needed. Explore sample rooms, send local demo messages, search the knowledge archive, and discover the network. Demo activity is temporary, runs entirely in the browser, and resets when you leave.
 
 The main application is the live Supabase-backed experience. Sign-in is required for joining rooms, posting persistent messages, publishing archive entries, and reporting content.
 
