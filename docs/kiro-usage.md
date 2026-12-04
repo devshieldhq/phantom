@@ -14,9 +14,13 @@ Product steering captures the intended audience and design principles: community
 
 Kiro CLI was used as an AI-assisted development interface while shaping the project plan and working through implementation decisions. The spec and steering files provide persistent project context for that work. The project was also validated through TypeScript checks and a production Next.js build in its deployment workflow.
 
+## Custom agent configurations
+
+Four workspace agent configurations are maintained in `.kiro/agents/`: PHANTOM GUARDIAN (read-only security review), PHANTOM ARCHITECT (read-only architecture planning), PHANTOM BUILDER (scoped implementation), and PHANTOM TESTER (read-only QA and test design). The configurations define role prompts and filesystem permissions. Their presence in the repository does not by itself prove that each agent has been invoked successfully or that its reviews, edits, or tests have been completed; those require separate CLI validation and execution evidence.
+
 ## What was not used
 
-To keep this account accurate, PHANTOM does not claim custom Kiro agents, agent hooks, MCP integrations, property-based testing, or Kiro powers. These were not part of the documented project workflow.
+Agent hooks, MCP integrations, property-based testing, and Kiro powers are not claimed as implemented or used in this workflow. They should only be added to this account after they are configured and verified.
 
 ## Verification still required
 
